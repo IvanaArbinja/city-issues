@@ -1,0 +1,46 @@
+<section class="stats">
+
+  <div class="stat-card">
+    <span class="stat-label">
+      Ukupno prijava
+    </span>
+
+    <strong>
+      {{ issues.length }}
+    </strong>
+  </div>
+
+
+  <div class="stat-card">
+    <span class="stat-label">
+      Prijavljeno
+    </span>
+
+    <strong>
+      {{ countByStatus('REPORTED') }}
+    </strong>
+  </div>
+
+
+  <div class="stat-card">
+    <span class="stat-label">
+      U obradi
+    </span>
+
+    <strong>
+      {{ countByStatus('IN_PROGRESS') }}
+    </strong>
+  </div>
+
+
+  <div class="stat-card">
+    <span class="stat-label">
+      Riješeno
+    </span>
+
+    <strong>
+      {{ countByStatus('RESOLVED') }}
+    </strong>
+  </div>
+
+</section>

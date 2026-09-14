@@ -1,0 +1,179 @@
+<div class="page">
+
+  <header class="header">
+
+    <a routerLink="/" class="brand">
+      <div class="logo">II</div>
+
+      <div>
+        <strong>Opština Istočna Ilidža</strong>
+        <span>Sistem prijave kvarova</span>
+      </div>
+    </a>
+
+    <nav>
+      <a routerLink="/">Početna</a>
+      <a routerLink="/prijavi-kvar" class="active">Prijavi kvar</a>
+      <a routerLink="/admin/dashboard" class="employee-login">
+        Prijava za zaposlene
+      </a>
+    </nav>
+
+  </header>
+
+
+  <main>
+
+    <div class="page-heading">
+      <span>PRIJAVA PROBLEMA</span>
+
+      <h1>Prijavite kvar ili oštećenje</h1>
+
+      <p>
+        Popunite podatke ispod. Za slanje prijave nije potrebna registracija.
+      </p>
+    </div>
+
+
+    <div class="report-card">
+
+      <form (ngSubmit)="submit()">
+
+        <div class="form-grid">
+
+          <div class="form-field">
+            <label>
+              Vaše ime
+              <span>*</span>
+            </label>
+
+            <input
+              type="text"
+              name="reporterName"
+              [(ngModel)]="form.reporterName"
+              placeholder="npr. Marko Marković"
+              required
+            >
+          </div>
+
+
+          <div class="form-field">
+            <label>Email <small>(opcionalno)</small></label>
+
+            <input
+              type="email"
+              name="reporterEmail"
+              [(ngModel)]="form.reporterEmail"
+              placeholder="npr. marko@email.com"
+            >
+          </div>
+
+        </div>
+
+
+        <div class="form-field">
+          <label>
+            Naslov prijave
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="form.title"
+            placeholder="Kratak opis problema"
+            required
+          >
+        </div>
+
+
+        <div class="form-field">
+          <label>
+            Opis problema
+            <span>*</span>
+          </label>
+
+          <textarea
+            name="description"
+            [(ngModel)]="form.description"
+            rows="6"
+            placeholder="Detaljnije opišite problem..."
+            required
+          ></textarea>
+        </div>
+
+
+        <div class="form-field">
+          <label>
+            Lokacija
+            <span>*</span>
+          </label>
+
+          <input
+            type="text"
+            name="address"
+            [(ngModel)]="form.address"
+            placeholder="Unesite adresu..."
+            required
+          >
+        </div>
+
+
+        <div class="map-placeholder">
+
+          <div class="map-icon">📍</div>
+
+          <h3>Google Maps lokacija</h3>
+
+          <p>
+            Ovdje ćemo povezati Google Maps i omogućiti izbor tačne lokacije.
+          </p>
+
+          <small>
+            Trenutno koristimo testne koordinate za Istočnu Ilidžu.
+          </small>
+
+        </div>
+
+
+        <div class="upload-placeholder">
+          <span>📷</span>
+
+          <div>
+            <strong>Dodajte fotografiju</strong>
+            <p>Upload fotografije dodajemo kao sljedeći korak.</p>
+          </div>
+        </div>
+
+
+        <div
+          *ngIf="successMessage"
+          class="message success"
+        >
+          {{ successMessage }}
+        </div>
+
+
+        <div
+          *ngIf="errorMessage"
+          class="message error"
+        >
+          {{ errorMessage }}
+        </div>
+
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="submitting"
+        >
+          {{ submitting ? 'Slanje...' : 'Pošalji prijavu' }}
+        </button>
+
+      </form>
+
+    </div>
+
+  </main>
+
+</div>

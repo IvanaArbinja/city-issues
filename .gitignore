@@ -1,0 +1,29 @@
+# IntelliJ
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Java / Maven
+target/
+*.class
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.*
+
+# Uploads
+uploads/
+
+# OS
+.DS_Store
+Thumbs.db
