@@ -1,1 +1,572 @@
-<p>dashboard works!</p>
+<div class="dashboard-page">
+
+  <!-- HEADER -->
+
+  <header class="dashboard-header">
+
+    <div class="brand">
+
+      <div class="brand-icon">II</div>
+
+      <div>
+        <h2>Opština Istočna Ilidža</h2>
+        <p>Sistem za upravljanje prijavama</p>
+      </div>
+
+    </div>
+
+    <nav class="dashboard-nav">
+
+      <a routerLink="/admin/dashboard">
+        Dashboard
+      </a>
+
+      <a routerLink="/admin/issues">
+        Sve prijave
+      </a>
+
+      <a
+        *ngIf="isAdmin"
+        routerLink="/admin/users"
+      >
+        Korisnici
+      </a>
+
+      <a routerLink="/">
+        Javna stranica
+      </a>
+
+    </nav>
+
+    <!-- LOGGED-IN USER -->
+
+    <div class="header-user">
+
+      <div class="user-info">
+
+        <span class="user-label">
+          Prijavljeni korisnik
+        </span>
+
+        <span class="user-email">
+          {{ loggedInEmail }}
+        </span>
+
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()"
+      >
+        Odjava
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- MAIN -->
+
+  <main class="dashboard-content">
+
+    <div class="page-heading">
+
+      <div>
+
+        <span class="eyebrow">
+          ADMINISTRACIJA
+        </span>
+
+        <h1>
+          Pregled prijavljenih problema
+        </h1>
+
+        <p>
+          Pregledajte prijave građana, pratite status
+          i upravljajte njihovim rješavanjem.
+        </p>
+
+      </div>
+
+      <button
+        class="refresh-button"
+        type="button"
+        (click)="loadIssues()"
+        [disabled]="loading"
+      >
+        Osvježi podatke
+      </button>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats-grid">
+
+      <div class="stat-card">
+
+        <div class="stat-icon total-icon">
+          ≡
+        </div>
+
+        <p>Ukupno prijava</p>
+
+        <h2>
+          {{ issues.length }}
+        </h2>
+
+        <span>
+          Sve evidentirane prijave
+        </span>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon reported-icon">
+          !
+        </div>
+
+        <p>Prijavljeno</p>
+
+        <h2>
+          {{ countByStatus('REPORTED') }}
+        </h2>
+
+        <span>
+          Čeka preuzimanje
+        </span>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon progress-icon">
+          ↻
+        </div>
+
+        <p>U obradi</p>
+
+        <h2>
+          {{ countByStatus('IN_PROGRESS') }}
+        </h2>
+
+        <span>
+          Aktivni problemi
+        </span>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon resolved-icon">
+          ✓
+        </div>
+
+        <p>Riješeno</p>
+
+        <h2>
+          {{ countByStatus('RESOLVED') }}
+        </h2>
+
+        <span>
+          Završene prijave
+        </span>
+
+      </div>
+
+    </section>
+
+
+    <!-- ISSUES TABLE -->
+
+    <section class="issues-section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>Sve prijave</h2>
+
+          <p>
+            Najnovije prijave građana
+          </p>
+
+        </div>
+
+        <span class="issue-count">
+          {{ issues.length }} prijava
+        </span>
+
+      </div>
+
+
+      <!-- ERROR -->
+
+      <div
+        *ngIf="errorMessage"
+        class="error-message"
+      >
+        {{ errorMessage }}
+      </div>
+
+
+      <!-- LOADING -->
+
+      <div
+        *ngIf="loading"
+        class="state-message"
+      >
+        Učitavanje prijava...
+      </div>
+
+
+      <!-- EMPTY STATE -->
+
+      <div
+        *ngIf="
+          !loading &&
+          !errorMessage &&
+          issues.length === 0
+        "
+        class="state-message"
+      >
+        Trenutno nema evidentiranih prijava.
+      </div>
+
+
+      <!-- TABLE -->
+
+      <div
+        *ngIf="!loading && issues.length > 0"
+        class="table-wrapper"
+      >
+
+        <table class="issues-table">
+
+          <thead>
+
+            <tr>
+              <th>ID</th>
+              <th>Problem</th>
+              <th>Prijavio/la</th>
+              <th>Datum</th>
+              <th>Status</th>
+              <th>Akcije</th>
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            <tr *ngFor="let issue of issues">
+
+              <td class="id-cell">
+                #{{ issue.id }}
+              </td>
+
+
+              <td>
+
+                <div class="issue-title">
+                  {{ issue.title }}
+                </div>
+
+                <div class="issue-address">
+                  {{ issue.address }}
+                </div>
+
+              </td>
+
+
+              <td>
+                {{ issue.reporterName }}
+              </td>
+
+
+              <td>
+                {{ issue.createdAt | date:'dd.MM.yyyy HH:mm' }}
+              </td>
+
+
+              <td>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="getStatusClass(issue.status)"
+                >
+                  {{ getStatusLabel(issue.status) }}
+                </span>
+
+              </td>
+
+
+              <td>
+
+                <div class="table-actions">
+
+                  <button
+                    type="button"
+                    class="btn-details"
+                    (click)="openIssue(issue)"
+                  >
+                    Detalji
+                  </button>
+
+
+                  <button
+                    *ngIf="issue.status === 'REPORTED'"
+                    type="button"
+                    class="btn-progress"
+                    [disabled]="updatingIssueId !== null"
+                    (click)="updateStatus(issue, 'IN_PROGRESS')"
+                  >
+                    Preuzmi
+                  </button>
+
+
+                  <button
+                    *ngIf="issue.status === 'IN_PROGRESS'"
+                    type="button"
+                    class="btn-resolve"
+                    [disabled]="updatingIssueId !== null"
+                    (click)="updateStatus(issue, 'RESOLVED')"
+                  >
+                    Riješi
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ISSUE DETAILS MODAL -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="selectedIssue as issue"
+    (click)="closeModal()"
+  >
+
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="issue-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- MODAL HEADER -->
+
+      <div class="modal-header">
+
+        <div>
+
+          <span class="eyebrow">
+            PRIJAVA #{{ issue.id }}
+          </span>
+
+          <h2 id="issue-modal-title">
+            {{ issue.title }}
+          </h2>
+
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Zatvori detalje"
+          (click)="closeModal()"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- MODAL BODY -->
+
+      <div class="modal-body">
+
+        <span
+          class="status-badge"
+          [ngClass]="getStatusClass(issue.status)"
+        >
+          {{ getStatusLabel(issue.status) }}
+        </span>
+
+
+        <!-- ISSUE INFORMATION -->
+
+        <div class="details-grid">
+
+          <div>
+            <label>Prijavio/la</label>
+            <p>{{ issue.reporterName }}</p>
+          </div>
+
+          <div>
+            <label>Email</label>
+            <p>
+              {{ issue.reporterEmail || 'Nije navedeno' }}
+            </p>
+          </div>
+
+          <div>
+            <label>Adresa</label>
+            <p>{{ issue.address }}</p>
+          </div>
+
+          <div>
+            <label>Datum prijave</label>
+            <p>
+              {{ issue.createdAt | date:'dd.MM.yyyy HH:mm' }}
+            </p>
+          </div>
+
+        </div>
+
+
+        <!-- DESCRIPTION -->
+
+        <div class="description-section">
+
+          <h3>Opis problema</h3>
+
+          <p>
+            {{ issue.description }}
+          </p>
+
+        </div>
+
+
+        <!-- MODAL ERROR -->
+
+        <div
+          *ngIf="modalError"
+          class="error-message"
+        >
+          {{ modalError }}
+        </div>
+
+
+        <!-- MODAL ACTIONS -->
+
+        <div class="modal-actions">
+
+          <button
+            *ngIf="issue.status === 'REPORTED'"
+            type="button"
+            class="btn-progress"
+            [disabled]="updatingIssueId !== null"
+            (click)="updateStatus(issue, 'IN_PROGRESS')"
+          >
+            Preuzmi prijavu
+          </button>
+
+
+          <button
+            *ngIf="issue.status === 'IN_PROGRESS'"
+            type="button"
+            class="btn-resolve"
+            [disabled]="updatingIssueId !== null"
+            (click)="updateStatus(issue, 'RESOLVED')"
+          >
+            Označi kao riješeno
+          </button>
+
+        </div>
+
+
+        <p><a [routerLink]="['/admin/issues', selectedIssue.id]">Otvori detalje i fotografiju</a></p>
+
+        <!-- HISTORY -->
+
+        <div class="history-section">
+
+          <h3>Historija statusa</h3>
+
+
+          <p
+            *ngIf="modalLoading"
+            class="state-message"
+          >
+            Učitavanje historije...
+          </p>
+
+
+          <p
+            *ngIf="
+              !modalLoading &&
+              history.length === 0 &&
+              !modalError
+            "
+            class="state-message"
+          >
+            Nema evidentiranih promjena statusa.
+          </p>
+
+
+          <div
+            class="history-item"
+            *ngFor="let item of history"
+          >
+
+            <div class="history-dot"></div>
+
+            <div class="history-content">
+
+              <strong>
+                {{ getStatusLabel(item.newStatus) }}
+              </strong>
+
+              <p *ngIf="item.previousStatus">
+
+                {{ getStatusLabel(item.previousStatus) }}
+
+                →
+
+                {{ getStatusLabel(item.newStatus) }}
+
+              </p>
+
+              <p *ngIf="!item.previousStatus">
+                Prijava je evidentirana.
+              </p>
+
+              <span>
+                {{ item.changedAt | date:'dd.MM.yyyy HH:mm' }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

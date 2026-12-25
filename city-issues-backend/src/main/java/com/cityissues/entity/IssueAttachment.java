@@ -31,6 +31,12 @@ public class IssueAttachment {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "content_type", length = 30)
+    private String contentType;
+
+    @Column(columnDefinition = "bytea")
+    private byte[] content;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();

@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { IssueService } from '../../services/issue';
@@ -10,7 +11,8 @@ import { Issue } from '../../models/issue';
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink
+    RouterLink,
+    FormsModule
   ],
   templateUrl: './issues.html',
   styleUrl: './issues.css'
@@ -18,6 +20,18 @@ import { Issue } from '../../models/issue';
 export class Issues implements OnInit {
 
   issues: Issue[] = [];
+
+  query = '';
+  status = '';
+
+  get filteredIssues(): Issue[] {
+    const query = this.query.trim().toLocaleLowerCase();
+    return this.issues.filter(issue =>
+      (!this.status || issue.status === this.status) &&
+      [issue.title, issue.address, issue.description, issue.reporterName]
+        .some(value => value.toLocaleLowerCase().includes(query))
+    );
+  }
 
   loading = true;
   errorMessage = '';

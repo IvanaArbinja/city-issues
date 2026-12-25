@@ -2,7 +2,9 @@ package com.cityissues.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,9 +34,16 @@ public class IssueCreateRequest {
     @Size(max = 300)
     private String address;
 
-    @NotNull
+    @DecimalMin("-90")
+    @DecimalMax("90")
     private BigDecimal latitude;
 
-    @NotNull
+    @DecimalMin("-180")
+    @DecimalMax("180")
     private BigDecimal longitude;
+
+    @AssertTrue(message = "Coordinates must be supplied together")
+    public boolean isCoordinatePairValid() {
+        return (latitude == null) == (longitude == null);
+    }
 }

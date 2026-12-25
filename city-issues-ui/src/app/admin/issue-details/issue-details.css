@@ -1,0 +1,11 @@
+:host { display: block; padding: 40px 20px; }
+.details { max-width: 780px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8ef; border-radius: 14px; background: white; }
+a { color: #0768d7; font-weight: 600; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+img { display: block; max-width: 100%; max-height: 480px; object-fit: contain; margin-bottom: 20px; }
+form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+select, button { padding: 8px; font: inherit; }
+li { margin-bottom: 8px; }
+time { margin-right: 8px; }

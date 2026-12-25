@@ -1,1 +1,51 @@
-<p>issue-details works!</p>
+<article class="details">
+  <a routerLink="/admin/issues">Sve prijave</a>
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (issue(); as item) {
+    <h1>{{ item.title }}</h1>
+    <dl>
+      <dt>Adresa</dt><dd>{{ item.address }}</dd>
+      <dt>Podnosilac</dt><dd>{{ item.reporterName }} @if (item.reporterEmail) { ({{ item.reporterEmail }}) }</dd>
+      <dt>Zaprimljeno</dt><dd>{{ item.createdAt | date:'dd.MM.yyyy. HH:mm' }}</dd>
+    </dl>
+    <a [href]="mapsUrl(item)" target="_blank" rel="noopener noreferrer">Otvori lokaciju u Google Maps</a>
+    @if (item.latitude != null && item.longitude != null) {
+      <app-location-map [position]="{ lat: item.latitude, lng: item.longitude }" />
+    }
+    <p class="description">{{ item.description }}</p>
+    @if (photo()) { <img [src]="photo()" alt="Fotografija koju je podnosilac priložio"> }
+    @if (photoError()) { <p role="alert">{{ photoError() }}</p> }
+
+    <form (ngSubmit)="save()">
+      <label>Status
+        <select name="status" [(ngModel)]="status" [disabled]="saving()">
+          @for (value of statuses; track value) {
+            <option [value]="value">{{ labels[value] }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit" [disabled]="saving() || status === item.status">Sačuvaj status</button>
+    </form>
+
+    <h2>Historija statusa</h2>
+    @if (historyError()) {
+      <p role="alert">{{ historyError() }}</p>
+    } @else if (history(); as entries) {
+      <ul>
+        @for (entry of entries; track entry.id) {
+          <li>
+            <time>{{ entry.changedAt | date:'dd.MM.yyyy. HH:mm' }}</time>
+            @if (entry.previousStatus) { {{ labels[entry.previousStatus] }} → }
+            {{ labels[entry.newStatus] }}
+          </li>
+        } @empty {
+          <li>Nema zabilježenih promjena.</li>
+        }
+      </ul>
+    } @else {
+      <p>Učitavanje historije…</p>
+    }
+  } @else if (!error()) {
+    <p>Učitavanje prijave…</p>
+  }
+</article>

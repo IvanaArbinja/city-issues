@@ -1,0 +1,72 @@
+<div class="login-page">
+
+  <div class="login-card">
+
+    <a routerLink="/" class="back-link">
+      ← Povratak na početnu
+    </a>
+
+    <div class="login-logo">II</div>
+
+    <div class="login-heading">
+      <span>OPŠTINA ISTOČNA ILIDŽA</span>
+
+      <h1>Prijava za zaposlene</h1>
+
+      <p>
+        Prijavite se kako biste pristupili
+        sistemu za upravljanje prijavama građana.
+      </p>
+    </div>
+
+    <form (ngSubmit)="login()">
+
+      <div class="form-group">
+        <label for="email">Email adresa</label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Unesite email adresu"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Lozinka</label>
+
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Unesite lozinku"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <div
+        *ngIf="errorMessage"
+        class="error-message"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="login-button" [disabled]="loading">
+        Prijavi se
+      </button>
+
+    </form>
+
+    <div class="login-footer">
+      Pristup je namijenjen isključivo ovlaštenim zaposlenima.
+    </div>
+
+  </div>
+
+</div>

@@ -1,9 +1,11 @@
 package com.cityissues.controller;
 
+import com.cityissues.dto.RoleResponse;
 import com.cityissues.dto.UserCreateRequest;
 import com.cityissues.dto.UserResponse;
 import com.cityissues.dto.UserUpdateRequest;
 import com.cityissues.service.UserService;
+import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +29,11 @@ public class UserController {
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
+    @GetMapping("/roles")
+    public ResponseEntity<List<RoleResponse>> getRoles() {
+        return ResponseEntity.ok(userService.getRoles());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserById(
             @PathVariable Long id
@@ -46,18 +53,20 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateUser(
             @PathVariable Long id,
-            @Valid @RequestBody UserUpdateRequest request
+            @Valid @RequestBody UserUpdateRequest request,
+            Authentication authentication
     ) {
         return ResponseEntity.ok(
-                userService.updateUser(id, request)
+                userService.updateUser(id, request, authentication.getName())
         );
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        userService.deleteUser(id);
+        userService.deleteUser(id, authentication.getName());
 
         return ResponseEntity.noContent().build();
     }

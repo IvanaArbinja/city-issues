@@ -5,8 +5,8 @@ export interface Issue {
   title: string;
   description: string;
   address: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number | null;
+  longitude?: number | null;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -18,10 +18,17 @@ export interface IssueCreateRequest {
   title: string;
   description: string;
   address: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface IssueStatusUpdateRequest {
   status: string;
+}
+
+export interface IssueHistory {
+  id: number;
+  previousStatus: string | null;
+  newStatus: string;
+  changedAt: string;
 }

@@ -1,1 +1,82 @@
-<p>users works!</p>
+<main class="page">
+  <header>
+    <h1>Korisnici</h1>
+    <a routerLink="/admin/dashboard">Kontrolna tabla</a>
+  </header>
+
+  @if (loading()) {
+    <p>Učitavanje korisnika…</p>
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+    <button type="button" (click)="load()">Pokušaj ponovo</button>
+  } @else {
+    <section class="card">
+      <h2>{{ editing() ? 'Izmjena korisnika' : 'Novi korisnik' }}</h2>
+      <form (ngSubmit)="save()">
+        <label>Ime
+          <input name="firstName" [(ngModel)]="form.firstName" maxlength="100" required>
+        </label>
+        <label>Prezime
+          <input name="lastName" [(ngModel)]="form.lastName" maxlength="100" required>
+        </label>
+        <label>Email
+          <input type="email" name="email" [(ngModel)]="form.email" maxlength="150" autocomplete="off" required>
+        </label>
+        @if (!editing()) {
+          <label>Lozinka (najmanje 12 znakova)
+            <input type="password" name="password" [(ngModel)]="form.password" maxlength="72"
+                   autocomplete="new-password" required>
+          </label>
+        }
+        <label>Uloga
+          <select name="roleId" [(ngModel)]="form.roleId" [disabled]="editing()?.email === currentEmail">
+            @for (role of roles(); track role.id) {
+              <option [ngValue]="role.id">{{ labels[role.name] ?? role.name }}</option>
+            }
+          </select>
+        </label>
+        @if (editing()) {
+          <label class="check">
+            <input type="checkbox" name="active" [(ngModel)]="form.active"
+                   [disabled]="editing()?.email === currentEmail">
+            Aktivan nalog
+          </label>
+        }
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ editing() ? 'Sačuvaj izmjene' : 'Dodaj korisnika' }}
+          </button>
+          @if (editing()) {
+            <button type="button" (click)="cancel()" [disabled]="saving()">Odustani</button>
+          }
+        </div>
+      </form>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      @if (message()) { <p class="success" role="status">{{ message() }}</p> }
+    </section>
+
+    <section class="card table">
+      <table>
+        <thead>
+          <tr><th>Ime i prezime</th><th>Email</th><th>Uloga</th><th>Nalog</th><th>Akcije</th></tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.firstName }} {{ user.lastName }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ labels[user.roleName] ?? user.roleName }}</td>
+              <td>{{ user.active ? 'Aktivan' : 'Neaktivan' }}</td>
+              <td class="actions">
+                <button type="button" (click)="edit(user)" [disabled]="saving()">Uredi</button>
+                @if (user.email !== currentEmail) {
+                  <button type="button" class="danger" (click)="remove(user)" [disabled]="saving()">Obriši</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</main>

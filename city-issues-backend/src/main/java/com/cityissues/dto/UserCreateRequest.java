@@ -25,8 +25,8 @@ public class UserCreateRequest {
     private String email;
 
     @NotBlank
-    @Size(max = 255)
-    private String passwordHash;
+    @Size(min = 12, max = 72)
+    private String password;
 
     @NotNull
     private Long roleId;

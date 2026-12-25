@@ -10,11 +10,16 @@ export interface User {
   updatedAt: string;
 }
 
+export interface Role {
+  id: number;
+  name: string;
+}
+
 export interface UserCreateRequest {
   firstName: string;
   lastName: string;
   email: string;
-  passwordHash: string;
+  password: string;
   roleId: number;
 }
 

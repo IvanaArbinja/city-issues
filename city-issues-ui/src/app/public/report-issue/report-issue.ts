@@ -1,9 +1,11 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { IssueService } from '../../services/issue';
+import { LocationMap } from '../../shared/location-map/location-map';
+import { Coordinates } from '../../shared/location-map/google-maps';
 import { IssueCreateRequest } from '../../models/issue';
 
 @Component({
@@ -12,7 +14,8 @@ import { IssueCreateRequest } from '../../models/issue';
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink
+    RouterLink,
+    LocationMap
   ],
   templateUrl: './report-issue.html',
   styleUrl: './report-issue.css'
@@ -24,11 +27,10 @@ export class ReportIssue {
     reporterEmail: '',
     title: '',
     description: '',
-    address: '',
-    latitude: 43.8200,
-    longitude: 18.3600
+    address: ''
   };
 
+  readonly position = signal<Coordinates | null>(null);
   submitting = false;
   successMessage = '';
   errorMessage = '';
@@ -39,24 +41,35 @@ export class ReportIssue {
   ) {
   }
 
-  submit(): void {
+  submit(photoInput: HTMLInputElement): void {
+    if (this.submitting) return;
 
     this.successMessage = '';
     this.errorMessage = '';
 
     if (
-      !this.form.reporterName ||
-      !this.form.title ||
-      !this.form.description ||
-      !this.form.address
+      !this.form.reporterName.trim() ||
+      !this.form.title.trim() ||
+      !this.form.description.trim() ||
+      !this.form.address.trim()
     ) {
       this.errorMessage = 'Molimo popunite sva obavezna polja.';
       return;
     }
 
+    const photo = photoInput.files?.[0];
+    if (photo && photo.size > 5 * 1024 * 1024) {
+      this.errorMessage = 'Fotografija može imati najviše 5 MB.';
+      return;
+    }
+
     this.submitting = true;
 
-    this.issueService.create(this.form).subscribe({
+    const point = this.position();
+    const request = point
+      ? { ...this.form, latitude: point.lat, longitude: point.lng }
+      : this.form;
+    this.issueService.create(request, photo).subscribe({
 
       next: (response) => {
 
@@ -67,14 +80,14 @@ export class ReportIssue {
         this.successMessage =
           'Prijava je uspješno poslana.';
 
+        photoInput.value = '';
+        this.position.set(null);
         this.form = {
           reporterName: '',
           reporterEmail: '',
           title: '',
           description: '',
-          address: '',
-          latitude: 43.8200,
-          longitude: 18.3600
+          address: ''
         };
 
         this.cdr.detectChanges();

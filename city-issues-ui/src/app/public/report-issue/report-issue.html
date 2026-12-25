@@ -37,7 +37,7 @@
 
     <div class="report-card">
 
-      <form (ngSubmit)="submit()">
+      <form (ngSubmit)="submit(photoInput)">
 
         <div class="form-grid">
 
@@ -119,29 +119,18 @@
         </div>
 
 
-        <div class="map-placeholder">
-
-          <div class="map-icon">📍</div>
-
-          <h3>Google Maps lokacija</h3>
-
-          <p>
-            Ovdje ćemo povezati Google Maps i omogućiti izbor tačne lokacije.
-          </p>
-
-          <small>
-            Trenutno koristimo testne koordinate za Istočnu Ilidžu.
-          </small>
-
-        </div>
+        <app-location-map [editable]="true" [position]="position()"
+                          [disabled]="submitting" (positionChange)="position.set($event)" />
 
 
         <div class="upload-placeholder">
           <span>📷</span>
 
           <div>
-            <strong>Dodajte fotografiju</strong>
-            <p>Upload fotografije dodajemo kao sljedeći korak.</p>
+            <label for="photo"><strong>Fotografija (opcionalno)</strong></label>
+            <p>JPEG ili PNG, do 5 MB.</p>
+            <input #photoInput id="photo" type="file" accept="image/jpeg,image/png"
+                   [disabled]="submitting">
           </div>
         </div>
 

@@ -1,46 +1,46 @@
+<main class="admin-page">
+<header class="topbar">
+  <h1>Prijave kvarova</h1>
+  <a class="home-link" routerLink="/admin/dashboard">Kontrolna tabla</a>
+</header>
 <section class="stats">
-
-  <div class="stat-card">
-    <span class="stat-label">
-      Ukupno prijava
-    </span>
-
-    <strong>
-      {{ issues.length }}
-    </strong>
-  </div>
-
-
-  <div class="stat-card">
-    <span class="stat-label">
-      Prijavljeno
-    </span>
-
-    <strong>
-      {{ countByStatus('REPORTED') }}
-    </strong>
-  </div>
-
-
-  <div class="stat-card">
-    <span class="stat-label">
-      U obradi
-    </span>
-
-    <strong>
-      {{ countByStatus('IN_PROGRESS') }}
-    </strong>
-  </div>
-
-
-  <div class="stat-card">
-    <span class="stat-label">
-      Riješeno
-    </span>
-
-    <strong>
-      {{ countByStatus('RESOLVED') }}
-    </strong>
-  </div>
-
+  <div class="stat-card"><span class="stat-label">Ukupno prijava</span><strong>{{ issues.length }}</strong></div>
+  <div class="stat-card"><span class="stat-label">Prijavljeno</span><strong>{{ countByStatus('REPORTED') }}</strong></div>
+  <div class="stat-card"><span class="stat-label">U obradi</span><strong>{{ countByStatus('IN_PROGRESS') }}</strong></div>
+  <div class="stat-card"><span class="stat-label">Riješeno</span><strong>{{ countByStatus('RESOLVED') }}</strong></div>
 </section>
+
+<section class="content-card issue-list">
+  <div class="filters">
+    <label>Pretraga <input type="search" [(ngModel)]="query"></label>
+    <label>Status
+      <select [(ngModel)]="status">
+        <option value="">Svi statusi</option>
+        <option value="REPORTED">Prijavljeno</option>
+        <option value="IN_PROGRESS">U obradi</option>
+        <option value="RESOLVED">Riješeno</option>
+      </select>
+    </label>
+  </div>
+  @if (loading) {
+    <p>Učitavanje prijava…</p>
+  } @else if (errorMessage) {
+    <p role="alert">{{ errorMessage }}</p>
+    <button type="button" (click)="loadIssues()">Pokušaj ponovo</button>
+  } @else {
+    <ul>
+      @for (issue of filteredIssues; track issue.id) {
+        <li>
+          <div>
+            <a [routerLink]="['/admin/issues', issue.id]">{{ issue.title }}</a>
+            <div>{{ issue.address }}</div>
+          </div>
+          <span class="status" [ngClass]="getStatusClass(issue.status)">{{ getStatusLabel(issue.status) }}</span>
+        </li>
+      } @empty {
+        <li>Nema prijava koje odgovaraju pretrazi.</li>
+      }
+    </ul>
+  }
+</section>
+</main>

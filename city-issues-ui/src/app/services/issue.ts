@@ -5,7 +5,8 @@ import { Observable } from 'rxjs';
 import {
   Issue,
   IssueCreateRequest,
-  IssueStatusUpdateRequest
+  IssueStatusUpdateRequest,
+  IssueHistory
 } from '../models/issue';
 
 @Injectable({
@@ -25,8 +26,18 @@ export class IssueService {
     return this.http.get<Issue>(`${this.apiUrl}/${id}`);
   }
 
-  create(request: IssueCreateRequest): Observable<Issue> {
+  create(request: IssueCreateRequest, photo?: File): Observable<Issue> {
+    if (photo) {
+      const body = new FormData();
+      body.append('issue', new Blob([JSON.stringify(request)], { type: 'application/json' }));
+      body.append('photo', photo);
+      return this.http.post<Issue>(this.apiUrl, body);
+    }
     return this.http.post<Issue>(this.apiUrl, request);
+  }
+
+  getPhoto(id: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/${id}/photo`, { responseType: 'blob' });
   }
 
   updateStatus(
@@ -38,4 +49,10 @@ export class IssueService {
       request
     );
   }
+
+  getHistory(id: number): Observable<IssueHistory[]> {
+  return this.http.get<IssueHistory[]>(
+    `${this.apiUrl}/${id}/history`
+  );
+}
 }

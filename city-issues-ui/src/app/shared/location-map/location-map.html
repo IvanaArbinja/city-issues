@@ -1,0 +1,21 @@
+@if (state() === 'idle' || state() === 'error') {
+  <button type="button" (click)="open()" [disabled]="disabled()">
+    {{ editable() ? 'Odaberi tačku na Google mapi' : 'Prikaži Google mapu' }}
+  </button>
+}
+@if (state() === 'loading') {
+  <p role="status">Učitavanje Google mape…</p>
+}
+@if (error()) {
+  <p role="status">{{ error() }} @if (editable()) { Prijavu možeš poslati samo s adresom. }</p>
+}
+<div #surface class="surface" [hidden]="state() === 'idle' || state() === 'error'"
+     aria-label="Google mapa lokacije prijave"></div>
+@if (editable() && state() === 'ready') {
+  <p>Klikni na mapu ili pomjeri mapu i odaberi njenu sredinu.</p>
+  <button type="button" (click)="selectCenter()" [disabled]="disabled()">Odaberi sredinu mape</button>
+  @if (position(); as point) {
+    <p role="status">Odabrana lokacija {{ point.lat }}, {{ point.lng }}</p>
+    <button type="button" (click)="positionChange.emit(null)" [disabled]="disabled()">Ukloni tačku</button>
+  }
+}

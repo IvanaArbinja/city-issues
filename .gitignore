@@ -18,6 +18,7 @@ dist/
 *.log
 
 # Environment
+city-issues-ui/public/google-maps.local.json
 .env
 .env.*
 
